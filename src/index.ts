@@ -147,12 +147,13 @@ export async function init(router: Router): Promise<void> {
     router.post('/probe', (_req, res) => {
         return res.sendStatus(204);
     });
-    router.get('/play/:url(*)', async (req, res) => {
+    // Regular expressions work in Express 4 and 5. The syntax of wildcards in route strings differs.
+    router.get(/^\/play\/(.*)$/, async (req, res) => {
         try {
-            if (!req.query.url && !req.params.url) {
+            if (!req.query.url && !req.params[0]) {
                 return res.status(400).send('Bad Request');
             }
-            const url = (req.params.url || req.query.url) as string;
+            const url = (req.params[0] || req.query.url) as string;
             const videoUrl = await getYouTubeVideoUrl(url);
             return res.location(videoUrl).sendStatus(302);
         } catch (error) {
@@ -160,12 +161,12 @@ export async function init(router: Router): Promise<void> {
             return res.status(500).send('Internal Server Error');
         }
     });
-    router.get('/info/:url(*)', async (req, res) => {
+    router.get(/^\/info\/(.*)$/, async (req, res) => {
         try {
-            if (!req.query.url && !req.params.url) {
+            if (!req.query.url && !req.params[0]) {
                 return res.status(400).send('Bad Request');
             }
-            const url = (req.params.url || req.query.url) as string;
+            const url = (req.params[0] || req.query.url) as string;
             const videoInfo = await getVideoInfo(url);
             return res.send(videoInfo);
         } catch (error) {
